@@ -1,0 +1,17 @@
+{
+  "name": "agy-plugin-merge-request-pipeline",
+  "displayName": "Antigravity Merge Request Pipeline",
+  "version": "2.1.1",
+  "description": "git worktree 격리 환경 기반으로 작업 브랜치(develop-yyyyMMdd-{랜덤8자})에서 develop 및 main 브랜치로의 순차 PR/MR 생성, 머지 완료 실시간 감지 및 Fast-Forward 동기화 파이프라인을 제공하는 플러그인입니다.",
+  "author": {
+    "name": "ai-agents-srp-hub"
+  },
+  "repository": "https://github.com/ai-agents-srp-hub/agy-plugin-merge-request-pipeline",
+  "license": "Apache-2.0",
+  "icon": "./assets/logo.svg",
+  "skills": "./.agents/skills",
+  "suggestedPrompts": [
+    "결과물에 대해서 PR 작업을 진행해 주세요.",
+    "결과물에 대해서 머지 작업을 진행해 주세요."
+  ]
+}
