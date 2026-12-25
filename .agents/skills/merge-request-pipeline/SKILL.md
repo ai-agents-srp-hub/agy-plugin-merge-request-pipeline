@@ -2,7 +2,7 @@
 name: merge-request-pipeline
 description: >-
   `git worktree` 기반의 격리된 작업 환경에서 작업 브랜치(`develop-yyyyMMdd-{랜덤8자}`)를 생성 또는 기존 브랜치로 연결하여, `develop` 및 `main` 브랜치로의 PR/MR 생성, 머지 완료 실시간 자동 감지(구독), Fast-Forward(`--ff-only`) 동기화 및 워크트리 자동 정리까지 전 과정을 사용자 추가 승인 없이 자율 수행합니다. 기존 작업 브랜치는 그대로 보존 및 연결되며, 단계별 진행 상태와 PR 링크를 실시간 출력합니다. 사용자가 "결과물에 대해서 PR 작업을 진행해 주세요.", "결과물에 대해서 머지 작업을 진행해 주세요."라고 요청할 때 이 스킬을 활성화하십시오.
-version: 2.1.2
+version: 2.1.3
 tags: [git, pr, mr, pull-request, merge-request, github, gitlab, fast-forward, pipeline, watch, worktree]
 ---
 
@@ -45,6 +45,12 @@ tags: [git, pr, mr, pull-request, merge-request, github, gitlab, fast-forward, p
 >
 > **4. PR/MR 타이틀 및 설명 한글 기본 작성 원칙 (필수)**:
 > PR/MR 타이틀과 설명은 반드시 **한글을 기본으로 작성**하십시오. 모든 영어를 한글로 번역하지 않으며, **고유명사·명칭·기술용어**(예: GitHub, GitLab, `git worktree`, Fast-Forward, API, 브랜치·파일·명령어명 등)는 원표기를 그대로 사용합니다. 반드시 이 규칙을 따릅니다.
+>
+> **5. PR/MR 제목 접두어 규칙 (필수)**:
+> - develop 대상 PR: `[MERGE to develop] <PR 제목>`
+>   - 예: `[MERGE to develop] feat(clipboard): dockmon 호환 Write-Only SSH 클립보드 브릿지 연동`
+> - develop → main 대상 PR: `[develop to main] <PR 제목>`
+>   - 예: `[develop to main] feat(clipboard): dockmon 호환 Write-Only SSH 클립보드 브릿지 연동`
 
 ---
 
@@ -107,10 +113,10 @@ flowchart TD
    git push -u origin "$WORK_BRANCH"
    ```
 2. `develop` 브랜치 타겟으로 PR/MR을 생성합니다 (`git-mrq` 권장):
-   - 제목(`--title`)과 설명(`--desc`)은 **한글을 기본으로 작성**하되, 고유명사·명칭·기술용어는 원표기를 그대로 사용합니다(예: `feat(merge-request-pipeline): PR/MR 한글 작성 원칙 추가`).
+   - 제목(`--title`)과 설명(`--desc`)은 **한글을 기본으로 작성**하되, 고유명사·명칭·기술용어는 원표기를 그대로 사용하며 제목 앞에 `[MERGE to develop] ` 접두어를 붙입니다(예: `[MERGE to develop] feat(clipboard): dockmon 호환 Write-Only SSH 클립보드 브릿지 연동`).
    - 설명(`--desc`)에 줄바꿈이 포함될 경우 리터럴 `\n` 대신 `$'...\n...'` 또는 실제 개행 문자를 전달하여 마크다운이 정상 렌더링되도록 합니다.
    ```bash
-   git-mrq --source "$WORK_BRANCH" --target develop --title "<제목>" --desc $'## 변경 사항\n- <내용>'
+   git-mrq --source "$WORK_BRANCH" --target develop --title "[MERGE to develop] <제목>" --desc $'## 변경 사항\n- <내용>'
    ```
 3. **[📢 실시간 보고 1]**: 생성된 1차 PR/MR의 식별자 및 **웹 URL 링크를 사용자에게 즉시 출력**하고, 백그라운드 감시 루프에 진입함을 알립니다.
 
@@ -144,9 +150,9 @@ flowchart TD
 ### Step 4: 1차 머지 보고 & `develop` 최신화 & 2차 PR/MR (`main PR`) 생성
 1. **[📢 실시간 보고 2]**: 사용자에게 **"✅ 1차 PR/MR(#<NUM>)이 develop 브랜치로 머지되었습니다!"**를 즉시 출력합니다.
 2. 워크트리 내부에서 `git fetch origin` 수행 후 로컬 `develop`을 `origin/develop` 기준으로 최신화합니다.
-3. 사용자에게 추가 승인을 묻지 않고 즉시 `develop` &rarr; `main` 2차 PR/MR을 자동 생성합니다 (타이틀과 설명은 1차와 동일하게 한글 기본 + 고유명사·명칭·기술용어 원표기 유지 규칙을 반드시 따릅니다):
+3. 사용자에게 추가 승인을 묻지 않고 즉시 `develop` &rarr; `main` 2차 PR/MR을 자동 생성합니다 (타이틀과 설명은 1차와 동일하게 한글 기본 + 고유명사·명칭·기술용어 원표기 유지 규칙을 반드시 따르며, 제목 앞에 `[develop to main] ` 접두어를 붙입니다):
    ```bash
-   git-mrq --source develop --target main --title "<제목>" --desc $'## 변경 사항\n- <내용>'
+   git-mrq --source develop --target main --title "[develop to main] <제목>" --desc $'## 변경 사항\n- <내용>'
    ```
 4. **[📢 실시간 보고 3]**: 생성된 **2차 PR/MR의 번호 및 웹 URL 링크를 사용자에게 즉시 출력**하여, 사용자가 웹에서 확인하고 2차 머지를 진행할 수 있도록 안내합니다.
 
